@@ -3,13 +3,10 @@
 # respective language setup or project mise.toml files.
 
 [bootstrap.packages]
-"choco:win-no-annoy" = "latest"
-"choco:setdefaultbrowser" = "latest"
-"choco:powershell-core" = "latest"
-"choco:git" = "latest"
-"choco:gh" = "latest"
-"choco:poshgit" = "latest"
-"choco:github-desktop" = "latest"
-"choco:beyondcompare" = "latest"
-"choco:vscode" = "latest"
-"choco:syspin" = "latest"
+"winget:Google.Chrome" = "latest"
+"winget:Microsoft.PowerShell" = "latest"
+"winget:Git.Git" = "latest"
+"winget:GitHub.cli" = "latest"
+"winget:GitHub.GitHubDesktop" = "latest"
+"winget:ScooterSoftware.BeyondCompare.5" = "latest"
+"winget:Microsoft.VisualStudioCode" = "latest"
