@@ -1,26 +1,23 @@
 # To run this script, in a **non-elevated** PowerShell prompt run:
 #   PS> iwr -useb https://raw.githubusercontent.com/JayBazuzi/machine-setup/main/windows.ps1 | iex
-# On some machines you may need to enable script execution in an **elevated** prompt:
+# On some machines you may need to enable script execution:
 #   PS> Set-ExecutionPolicy RemoteSigned
 
-Start-Process -Verb RunAs -Wait powershell 'Invoke-WebRequest -UseBasicParsing -Uri "https://community.chocolatey.org/install.ps1" | Invoke-Expression'
-Import-Module "C:\ProgramData\chocolatey\helpers\chocolateyProfile.psm1"; refreshenv
+# Install mise for the current user. WinGet is provided by App Installer on
+# supported Windows versions; mise uses it to install the machine-wide apps.
+irm https://mise.run/powershell | iex
 
-Start-Process -Verb RunAs -Wait choco 'feature enable  --name=allowGlobalConfirmation'
-Start-Process -Verb RunAs -Wait choco 'feature disable --name=showDownloadProgress'
+$misePath = Join-Path $env:LOCALAPPDATA "mise\bin\mise.exe"
+if (-not (Test-Path $misePath)) {
+    throw "mise was not installed where expected: $misePath"
+}
 
-Start-Process -Verb RunAs -Wait choco 'install win-no-annoy'
+& $misePath bootstrap --from https://github.com/JayBazuzi/machine-setup.git --yes
 
-Start-Process -Verb RunAs -Wait choco 'install googlechrome --ignore-checksums'
-Start-Process -Verb RunAs -Wait choco 'install setdefaultbrowser'
-SetDefaultBrowser.exe chrome
+# posh-git is a PowerShell module, rather than a desktop application.
+Install-Module -Name posh-git -Scope CurrentUser -Force
 
-Start-Process -Verb RunAs -Wait choco 'install powershell-core'
-
-Start-Process -Verb RunAs -Wait choco 'install git gh poshgit github-desktop'
-Set-Alias github $env:LOCALAPPDATA\GitHubDesktop\bin\github.bat
-
-Start-Process -Verb RunAs -Wait choco 'install beyondcompare'
+Set-Alias github (Join-Path $env:LOCALAPPDATA "GitHubDesktop\bin\github.bat")
 
 # delete annoying Windows notification sounds
 Remove-Item -ErrorAction SilentlyContinue -Recurse HKCU:\AppEvents\Schemes
@@ -31,7 +28,6 @@ Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanc
 # Open new explorer windows to This PC instead of Quick Access
 Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced LaunchTo 1
 
-Start-Process -Verb RunAs -Wait choco 'install vscode'
 @(
     'wmaurer.change-case'
     'streetsidesoftware.code-spell-checker'
@@ -39,7 +35,7 @@ Start-Process -Verb RunAs -Wait choco 'install vscode'
     'ms-vscode.powershell'
     'mohsen1.prettify-json'
     'vscode-icons-team.vscode-icons'
-) | % { & "C:\Program Files\Microsoft VS Code\bin\code.cmd" --install-extension $_ }
+) | % { & (Join-Path $env:ProgramFiles "Microsoft VS Code\bin\code.cmd") --install-extension $_ }
 
 @'
 {
@@ -62,7 +58,7 @@ Start-Process -Verb RunAs -Wait choco 'install vscode'
     "files.autoSaveDelay": 100,
     "files.autoSave": "afterDelay"
 }
-'@ | Out-File -Encoding ASCII $env:APPDATA\Code\User\settings.json
+'@ | Out-File -Encoding ASCII (Join-Path $env:APPDATA "Code\User\settings.json")
 
 $ProgressPreference = 'SilentlyContinue'
 $mobtimeMsiUrl = (Invoke-RestMethod https://api.github.com/repos/GreatWebGuy/MobTime/releases/latest).assets |
@@ -70,14 +66,4 @@ $mobtimeMsiUrl = (Invoke-RestMethod https://api.github.com/repos/GreatWebGuy/Mob
 Invoke-WebRequest $mobtimeMsiUrl -O MobTime.msi
 ./MobTime.msi /qr
 
-& "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe" https://app.mindmup.com/map/new
-
-# Clean up the task bar
-Start-Process -Verb RunAs -Wait choco 'install syspin --ignore-checksums'
-syspin "C:\Program Files\Google\Chrome\Application\chrome.exe" "Pin to taskbar"
-syspin "C:\Users\Administrator\AppData\Local\GitHubDesktop\GitHubDesktop.exe" "Pin to taskbar"
-syspin  "C:\Users\Administrator\AppData\Local\MobTime\MobTime.exe" "Pin to taskbar"
-syspin "C:\Program Files\internet explorer\iexplore.exe" "Unpin from taskbar"
-
-Start-Process -Verb RunAs -Wait choco install taskbar-winconfig --params "/CORTANA:no /INK:no /PEOPLE:no /TASKVIEW:no /KEYBOARD:no"'
-Start-Process -Verb RunAs -Wait choco 'uninstall taskbar-winconfig'
+& (Join-Path $env:ProgramFiles "Google\Chrome\Application\chrome.exe") https://app.mindmup.com/map/new

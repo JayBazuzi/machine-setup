@@ -1,0 +1,12 @@
+# Common tools for every development workstation.
+# Language runtimes and project-specific tool versions belong in their
+# respective language setup or project mise.toml files.
+
+[bootstrap.packages]
+"winget:Google.Chrome" = "latest"
+"winget:Microsoft.PowerShell" = "latest"
+"winget:Git.Git" = "latest"
+"winget:GitHub.cli" = "latest"
+"winget:GitHub.GitHubDesktop" = "latest"
+"winget:ScooterSoftware.BeyondCompare.5" = "latest"
+"winget:Microsoft.VisualStudioCode" = "latest"
