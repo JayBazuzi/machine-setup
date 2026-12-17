@@ -1,0 +1,15 @@
+# Common tools for every development workstation.
+# Language runtimes and project-specific tool versions belong in their
+# respective language setup or project mise.toml files.
+
+[bootstrap.packages]
+"choco:win-no-annoy" = "latest"
+"choco:setdefaultbrowser" = "latest"
+"choco:powershell-core" = "latest"
+"choco:git" = "latest"
+"choco:gh" = "latest"
+"choco:poshgit" = "latest"
+"choco:github-desktop" = "latest"
+"choco:beyondcompare" = "latest"
+"choco:vscode" = "latest"
+"choco:syspin" = "latest"

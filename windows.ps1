@@ -3,24 +3,34 @@
 # On some machines you may need to enable script execution in an **elevated** prompt:
 #   PS> Set-ExecutionPolicy RemoteSigned
 
+# Chocolatey is the package manager used by mise's Windows bootstrap backend.
 Start-Process -Verb RunAs -Wait powershell 'Invoke-WebRequest -UseBasicParsing -Uri "https://community.chocolatey.org/install.ps1" | Invoke-Expression'
 Import-Module "C:\ProgramData\chocolatey\helpers\chocolateyProfile.psm1"; refreshenv
 
 Start-Process -Verb RunAs -Wait choco 'feature enable  --name=allowGlobalConfirmation'
 Start-Process -Verb RunAs -Wait choco 'feature disable --name=showDownloadProgress'
 
-Start-Process -Verb RunAs -Wait choco 'install win-no-annoy'
-
+# Keep the one package that needs a Chocolatey-specific option outside mise.
 Start-Process -Verb RunAs -Wait choco 'install googlechrome --ignore-checksums'
-Start-Process -Verb RunAs -Wait choco 'install setdefaultbrowser'
+
+# Install mise to a machine-wide location so the elevated bootstrap process can
+# use it even when UAC prompts for credentials for a different administrator.
+$miseInstallScript = Join-Path $env:TEMP "install-mise.ps1"
+@'
+$env:MISE_INSTALL_PATH = Join-Path $env:ProgramData 'mise\mise.exe'
+$env:MISE_INSTALL_MODIFY_PATH = '0'
+New-Item -ItemType Directory -Force (Split-Path $env:MISE_INSTALL_PATH) | Out-Null
+irm https://mise.run/powershell | iex
+'@ | Set-Content -Encoding UTF8 $miseInstallScript
+
+Start-Process -Verb RunAs -Wait powershell "-NoProfile -ExecutionPolicy Bypass -File `"$miseInstallScript`""
+Remove-Item $miseInstallScript
+
+$misePath = Join-Path $env:ProgramData "mise\mise.exe"
+Start-Process -Verb RunAs -Wait $misePath "bootstrap --from https://github.com/JayBazuzi/machine-setup.git --yes"
+
 SetDefaultBrowser.exe chrome
-
-Start-Process -Verb RunAs -Wait choco 'install powershell-core'
-
-Start-Process -Verb RunAs -Wait choco 'install git gh poshgit github-desktop'
 Set-Alias github $env:LOCALAPPDATA\GitHubDesktop\bin\github.bat
-
-Start-Process -Verb RunAs -Wait choco 'install beyondcompare'
 
 # delete annoying Windows notification sounds
 Remove-Item -ErrorAction SilentlyContinue -Recurse HKCU:\AppEvents\Schemes
@@ -31,7 +41,6 @@ Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanc
 # Open new explorer windows to This PC instead of Quick Access
 Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced LaunchTo 1
 
-Start-Process -Verb RunAs -Wait choco 'install vscode'
 @(
     'wmaurer.change-case'
     'streetsidesoftware.code-spell-checker'
@@ -73,11 +82,5 @@ Invoke-WebRequest $mobtimeMsiUrl -O MobTime.msi
 & "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe" https://app.mindmup.com/map/new
 
 # Clean up the task bar
-Start-Process -Verb RunAs -Wait choco 'install syspin --ignore-checksums'
-syspin "C:\Program Files\Google\Chrome\Application\chrome.exe" "Pin to taskbar"
-syspin "C:\Users\Administrator\AppData\Local\GitHubDesktop\GitHubDesktop.exe" "Pin to taskbar"
-syspin  "C:\Users\Administrator\AppData\Local\MobTime\MobTime.exe" "Pin to taskbar"
-syspin "C:\Program Files\internet explorer\iexplore.exe" "Unpin from taskbar"
-
-Start-Process -Verb RunAs -Wait choco install taskbar-winconfig --params "/CORTANA:no /INK:no /PEOPLE:no /TASKVIEW:no /KEYBOARD:no"'
+Start-Process -Verb RunAs -Wait choco 'install taskbar-winconfig --params "/CORTANA:no /INK:no /PEOPLE:no /TASKVIEW:no /KEYBOARD:no"'
 Start-Process -Verb RunAs -Wait choco 'uninstall taskbar-winconfig'
