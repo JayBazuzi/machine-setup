@@ -1,89 +1,57 @@
 # To run this script, in a **non-elevated** PowerShell prompt run:
-#   PS> iwr -useb https://raw.githubusercontent.com/JayBazuzi/machine-setup/main/windows.ps1 | iex
+#   PS> iwr -useb https://raw.githubusercontent.com/JayBazuzi/machine-setup/winget-configuration/windows.ps1 | iex
+
+$base = 'https://raw.githubusercontent.com/JayBazuzi/machine-setup/winget-configuration'
+$dir = New-Item -ItemType Directory -Force "$env:TEMP\machine-setup"
+
+function Update-Path {
+    $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+}
 
 Start-Process -Verb RunAs -Wait powershell 'Set-ExecutionPolicy RemoteSigned -Force'
-Start-Process -Verb RunAs -Wait powershell 'Invoke-WebRequest -UseBasicParsing -Uri "https://community.chocolatey.org/install.ps1" | Invoke-Expression'
-Import-Module "C:\ProgramData\chocolatey\helpers\chocolateyProfile.psm1"; refreshenv
 
-Start-Process -Verb RunAs -Wait choco 'feature enable  --name=allowGlobalConfirmation'
-Start-Process -Verb RunAs -Wait choco 'feature disable --name=showDownloadProgress'
+Invoke-WebRequest -UseBasicParsing "$base/configuration.winget" -OutFile "$dir\configuration.winget" -ErrorAction Stop
+winget configure -f "$dir\configuration.winget" --accept-configuration-agreements
+if ($LASTEXITCODE) { throw "winget configure failed with exit code $LASTEXITCODE" }
 
-Start-Process -Verb RunAs -Wait choco 'install win-no-annoy'
-
-Start-Process -Verb RunAs -Wait choco 'install googlechrome --ignore-checksums'
-Start-Process -Verb RunAs -Wait choco 'install setdefaultbrowser'
-SetDefaultBrowser.exe chrome
-
-Start-Process -Verb RunAs -Wait choco 'install powershell-core'
-
-Start-Process -Verb RunAs -Wait choco 'install git gh poshgit github-desktop'
-Set-Alias github $env:LOCALAPPDATA\GitHubDesktop\bin\github.bat
+Update-Path
 
 # Prompt for git identity, unless it is already set
-refreshenv
-if (-not (git config --global user.name)) {
-    git config --global user.name (Read-Host 'Git user.name')
-}
-if (-not (git config --global user.email)) {
-    git config --global user.email (Read-Host 'Git user.email')
-}
+if (-not (git config --global user.name))  { git config --global user.name  (Read-Host 'Git user.name') }
+if (-not (git config --global user.email)) { git config --global user.email (Read-Host 'Git user.email') }
 
-Start-Process -Verb RunAs -Wait choco 'install beyondcompare'
+Install-Module posh-git -Scope CurrentUser -Force
 
-# delete annoying Windows notification sounds
-Remove-Item -ErrorAction SilentlyContinue -Recurse HKCU:\AppEvents\Schemes
-Set-Service Audiosrv -StartupType Automatic
+'wmaurer.change-case', 'streetsidesoftware.code-spell-checker', 'ryu1kn.partial-diff',
+'ms-vscode.powershell', 'mohsen1.prettify-json', 'vscode-icons-team.vscode-icons' |
+    ForEach-Object { code --install-extension $_ }
 
-# Show seconds in the clock so screen sharing latency is obvious to all
-Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced ShowSecondsInSystemClock 1
-# Open new explorer windows to This PC instead of Quick Access
-Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced LaunchTo 1
-
-Start-Process -Verb RunAs -Wait choco 'install vscode'
-@(
-    'wmaurer.change-case'
-    'streetsidesoftware.code-spell-checker'
-    'ryu1kn.partial-diff'
-    'ms-vscode.powershell'
-    'mohsen1.prettify-json'
-    'vscode-icons-team.vscode-icons'
-) | % { & "C:\Program Files\Microsoft VS Code\bin\code.cmd" --install-extension $_ }
-
+New-Item -ItemType Directory -Force $env:APPDATA\Code\User | Out-Null
 @'
 {
     "diffEditor.ignoreTrimWhitespace": true,
     "diffEditor.renderSideBySide": false,
-
     "editor.minimap.enabled": true,
     "editor.renderControlCharacters": true,
     "editor.renderWhitespace": "all",
     "editor.bracketPairColorization.enabled": true,
-
     "git.autofetch": true,
     "git.autofetchPeriod": 1,
     "git.enableSmartCommit": true,
     "git.fetchOnPull": true,
-
     "workbench.iconTheme": "vscode-icons",
     "workbench.startupEditor": "newUntitledFile",
-
     "files.autoSaveDelay": 100,
     "files.autoSave": "afterDelay"
 }
 '@ | Out-File -Encoding ASCII $env:APPDATA\Code\User\settings.json
 
+# MobTime is not in WinGet
 $ProgressPreference = 'SilentlyContinue'
-$mobtimeMsiUrl = (Invoke-RestMethod https://api.github.com/repos/GreatWebGuy/MobTime/releases/latest).assets |
-    Where-Object { $_.name -like '*.msi' } | Select-Object -First 1 -ExpandProperty browser_download_url
-Invoke-WebRequest $mobtimeMsiUrl -O MobTime.msi
-./MobTime.msi /qr
+$msi = (Invoke-RestMethod https://api.github.com/repos/GreatWebGuy/MobTime/releases/latest).assets |
+    Where-Object name -like '*.msi' | Select-Object -First 1 -ExpandProperty browser_download_url
+Invoke-WebRequest -UseBasicParsing $msi -OutFile $env:TEMP\MobTime.msi
+Start-Process -Wait msiexec "/i `"$env:TEMP\MobTime.msi`" /qr"
 
-# Clean up the task bar
-Start-Process -Verb RunAs -Wait choco 'install syspin --ignore-checksums'
-syspin "C:\Program Files\Google\Chrome\Application\chrome.exe" "Pin to taskbar"
-syspin "C:\Users\Administrator\AppData\Local\GitHubDesktop\GitHubDesktop.exe" "Pin to taskbar"
-syspin  "C:\Users\Administrator\AppData\Local\MobTime\MobTime.exe" "Pin to taskbar"
-syspin "C:\Program Files\internet explorer\iexplore.exe" "Unpin from taskbar"
-
-Start-Process -Verb RunAs -Wait choco 'install taskbar-winconfig --params "/CORTANA:no /INK:no /PEOPLE:no /TASKVIEW:no /KEYBOARD:no"'
-Start-Process -Verb RunAs -Wait choco 'uninstall taskbar-winconfig'
+# delete annoying Windows notification sounds
+Remove-Item -ErrorAction SilentlyContinue -Recurse HKCU:\AppEvents\Schemes
