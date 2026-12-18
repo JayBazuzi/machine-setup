@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
+properties:
+  configurationVersion: 0.2.0
+  resources:
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: Google.Chrome
+      directives:
+        securityContext: elevated
+      settings:
+        id: Google.Chrome
+        source: winget
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: Microsoft.PowerShell
+      directives:
+        securityContext: elevated
+      settings:
+        id: Microsoft.PowerShell
+        source: winget
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: Git.Git
+      directives:
+        securityContext: elevated
+      settings:
+        id: Git.Git
+        source: winget
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: GitHub.cli
+      directives:
+        securityContext: elevated
+      settings:
+        id: GitHub.cli
+        source: winget
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: GitHub.GitHubDesktop
+      directives:
+        securityContext: elevated
+      settings:
+        id: GitHub.GitHubDesktop
+        source: winget
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: ScooterSoftware.BeyondCompare.5
+      directives:
+        securityContext: elevated
+      settings:
+        id: ScooterSoftware.BeyondCompare.5
+        source: winget
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: Microsoft.VisualStudioCode
+      directives:
+        securityContext: elevated
+      settings:
+        id: Microsoft.VisualStudioCode
+        source: winget
+    - resource: PSDscResources/Registry
+      id: ShowSecondsInSystemClock
+      settings:
+        Key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+        ValueName: ShowSecondsInSystemClock
+        ValueData: "1"
+        ValueType: Dword
+        Force: true
+    - resource: PSDscResources/Registry
+      id: LaunchTo
+      settings:
+        Key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+        ValueName: LaunchTo
+        ValueData: "1"
+        ValueType: Dword
+        Force: true
+    - resource: PSDscResources/Registry
+      id: ShowTaskViewButton
+      settings:
+        Key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+        ValueName: ShowTaskViewButton
+        ValueData: "0"
+        ValueType: Dword
+        Force: true
+    - resource: PSDscResources/Service
+      id: audio
+      directives:
+        securityContext: elevated
+      settings:
+        Name: Audiosrv
+        StartupType: Automatic
+        State: Running
