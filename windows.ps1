@@ -70,8 +70,6 @@ $mobtimeMsiUrl = (Invoke-RestMethod https://api.github.com/repos/GreatWebGuy/Mob
 Invoke-WebRequest $mobtimeMsiUrl -O MobTime.msi
 ./MobTime.msi /qr
 
-& "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe" https://app.mindmup.com/map/new
-
 # Clean up the task bar
 Start-Process -Verb RunAs -Wait choco 'install syspin --ignore-checksums'
 syspin "C:\Program Files\Google\Chrome\Application\chrome.exe" "Pin to taskbar"
