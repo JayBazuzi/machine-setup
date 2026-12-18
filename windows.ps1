@@ -19,6 +19,15 @@ Start-Process -Verb RunAs -Wait choco 'install powershell-core'
 Start-Process -Verb RunAs -Wait choco 'install git gh poshgit github-desktop'
 Set-Alias github $env:LOCALAPPDATA\GitHubDesktop\bin\github.bat
 
+# Prompt for git identity, unless it is already set
+refreshenv
+if (-not (git config --global user.name)) {
+    git config --global user.name (Read-Host 'Git user.name')
+}
+if (-not (git config --global user.email)) {
+    git config --global user.email (Read-Host 'Git user.email')
+}
+
 Start-Process -Verb RunAs -Wait choco 'install beyondcompare'
 
 # delete annoying Windows notification sounds
