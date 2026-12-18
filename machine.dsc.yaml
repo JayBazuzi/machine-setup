@@ -1,0 +1,42 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - name: Google.Chrome
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Google.Chrome
+      source: winget
+  - name: Microsoft.PowerShell
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Microsoft.PowerShell
+      source: winget
+  - name: Git.Git
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Git.Git
+      source: winget
+  - name: GitHub.cli
+    type: Microsoft.WinGet/Package
+    properties:
+      id: GitHub.cli
+      source: winget
+  - name: GitHub.GitHubDesktop
+    type: Microsoft.WinGet/Package
+    properties:
+      id: GitHub.GitHubDesktop
+      source: winget
+  - name: ScooterSoftware.BeyondCompare.5
+    type: Microsoft.WinGet/Package
+    properties:
+      id: ScooterSoftware.BeyondCompare.5
+      source: winget
+  - name: Microsoft.VisualStudioCode
+    type: Microsoft.WinGet/Package
+    properties:
+      id: Microsoft.VisualStudioCode
+      source: winget
+  - name: Audio service starts automatically
+    type: Microsoft.DSC.Transitional/WindowsPowerShellScript
+    properties:
+      testScript: (Get-Service Audiosrv).StartType -eq 'Automatic'
+      setScript: Set-Service Audiosrv -StartupType Automatic
