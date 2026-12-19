@@ -13,11 +13,8 @@ $isElevated = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsI
 
 if (-not $isElevated) {
     # iex cannot relaunch itself, so write this script to a temp file first.
-    $self = $PSCommandPath
-    if (-not $self) {
-        $self = Join-Path $env:TEMP 'machine-setup-bootstrap.ps1'
-        Set-Content -Path $self -Value $MyInvocation.MyCommand.Definition -Encoding UTF8
-    }
+    $self = Join-Path $env:TEMP 'machine-setup-bootstrap.ps1'
+    Set-Content -Path $self -Value $MyInvocation.MyCommand.Definition -Encoding UTF8
     $process = Start-Process -FilePath powershell.exe -Verb RunAs -Wait -PassThru -ArgumentList @(
         '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$self`"")
     exit $process.ExitCode
