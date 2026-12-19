@@ -18,13 +18,6 @@ Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/JayBazuzi/machine-se
 Expand-Archive -Path $zip -DestinationPath $work -Force
 $setup = Join-Path (Get-ChildItem -Path $work -Directory | Select-Object -First 1).FullName 'setup.ps1'
 
-$isElevated = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-
-if ($isElevated) {
-    & $setup
-    exit $LASTEXITCODE
-}
-
 $shell = (Get-Process -Id $PID).Path
 $process = Start-Process -FilePath $shell -Verb RunAs -Wait -PassThru -ArgumentList @(
     '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$setup`"")
