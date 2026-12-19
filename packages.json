@@ -1,0 +1,5 @@
+[
+  { "name": "Git for Windows", "id": "Git.Git" },
+  { "name": "Visual Studio Code", "id": "Microsoft.VisualStudioCode" },
+  { "name": "Google Chrome", "id": "Google.Chrome" }
+]
