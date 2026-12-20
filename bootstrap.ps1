@@ -9,9 +9,6 @@ $ErrorActionPreference = 'Stop'
 # Set $env:MACHINE_SETUP_BRANCH first to use another branch. Change the default to 'HEAD' when this branch is merged.
 $branch = if ($env:MACHINE_SETUP_BRANCH) { $env:MACHINE_SETUP_BRANCH } else { 'bootstrap-skeleton' }
 
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-
 $work = Join-Path $env:TEMP 'machine-setup'
 if (Test-Path $work) { Remove-Item $work -Recurse -Force }
 New-Item -ItemType Directory -Path $work | Out-Null

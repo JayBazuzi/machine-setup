@@ -1,5 +1,18 @@
-[
-  { "name": "Git for Windows", "id": "Git.Git" },
-  { "name": "Visual Studio Code", "id": "Microsoft.VisualStudioCode" },
-  { "name": "Google Chrome", "id": "Google.Chrome" }
-]
+{
+  "$schema": "https://aka.ms/winget-packages.schema.2.0.json",
+  "Sources": [
+    {
+      "SourceDetails": {
+        "Name": "winget",
+        "Identifier": "Microsoft.Winget.Source_8wekyb3d8bbwe",
+        "Argument": "https://cdn.winget.microsoft.com/cache",
+        "Type": "Microsoft.PreIndexed.Package"
+      },
+      "Packages": [
+        { "PackageIdentifier": "Git.Git", "Scope": "machine" },
+        { "PackageIdentifier": "Microsoft.VisualStudioCode", "Scope": "machine" },
+        { "PackageIdentifier": "Google.Chrome", "Scope": "machine" }
+      ]
+    }
+  ]
+}
