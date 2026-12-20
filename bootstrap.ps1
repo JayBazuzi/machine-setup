@@ -9,9 +9,7 @@ $ErrorActionPreference = 'Stop'
 # Set $env:MACHINE_SETUP_BRANCH first to use another branch. Change the default to 'HEAD' when this branch is merged.
 $branch = if ($env:MACHINE_SETUP_BRANCH) { $env:MACHINE_SETUP_BRANCH } else { 'bootstrap-skeleton' }
 
-$work = Join-Path $env:TEMP 'machine-setup'
-if (Test-Path $work) { Remove-Item $work -Recurse -Force }
-New-Item -ItemType Directory -Path $work | Out-Null
+$work = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP "machine-setup-$([guid]::NewGuid())")).FullName
 
 $zip = Join-Path $work 'repo.zip'
 $zipPath = if ($branch -eq 'HEAD') { 'HEAD' } else { "refs/heads/$branch" }
