@@ -11,7 +11,7 @@ $installed = @()
 $skipped = @()
 $failed = @()
 
-function Test-WinGetWorks {
+function Test-WinGetUsable {
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { return $false }
     winget source list --accept-source-agreements *> $null
     return ($LASTEXITCODE -eq 0)
@@ -26,7 +26,7 @@ function Test-PackageInstalled {
 Write-Output "Machine setup started. Log: $logFile"
 Write-Output "Architecture: $env:PROCESSOR_ARCHITECTURE"
 
-if (-not (Test-WinGetWorks)) {
+if (-not (Test-WinGetUsable)) {
     Write-Output 'WinGet is missing or not working. Install or repair App Installer from the Microsoft Store, then run this again.'
     Stop-Transcript | Out-Null
     Read-Host 'Press Enter to close this window'
