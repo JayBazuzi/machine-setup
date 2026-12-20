@@ -12,13 +12,28 @@ $skipped = @()
 $failed = @()
 
 function Test-WinGetUsable {
-    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { return $false }
-    winget source list --accept-source-agreements *> $null
-    return ($LASTEXITCODE -eq 0)
+    # Messages go to the host, not the pipeline, so the function returns only $true or $false.
+    # Continue: in Windows PowerShell 5.1, redirecting a native command's stderr under 'Stop' throws.
+    $ErrorActionPreference = 'Continue'
+    $winget = Get-Command winget -ErrorAction SilentlyContinue
+    if (-not $winget) {
+        Write-Host 'winget was not found on PATH in this elevated window.'
+        return $false
+    }
+    Write-Host "winget: $($winget.Source)"
+    $output = winget --version 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "winget --version failed (exit code $LASTEXITCODE):"
+        $output | ForEach-Object { Write-Host "  $_" }
+        return $false
+    }
+    Write-Host "WinGet version: $output"
+    return $true
 }
 
 function Test-PackageInstalled {
     param([string] $Id)
+    $ErrorActionPreference = 'Continue'
     winget list --id $Id --exact --accept-source-agreements *> $null
     return ($LASTEXITCODE -eq 0)
 }
