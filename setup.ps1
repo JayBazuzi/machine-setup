@@ -1,5 +1,5 @@
 # Machine-wide setup. Run by bootstrap.ps1, elevated. Safe to run again: WinGet skips packages that are already installed.
-# Only what needs admin rights belongs here; per-user settings go in user-setup.ps1.
+# Only what cannot be done without admin rights belongs here; everything else goes in user-setup.ps1.
 
 $ErrorActionPreference = 'Stop'
 

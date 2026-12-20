@@ -9,12 +9,7 @@
         "Type": "Microsoft.PreIndexed.Package"
       },
       "Packages": [
-        { "PackageIdentifier": "Git.Git", "Scope": "machine" },
-        { "PackageIdentifier": "Microsoft.VisualStudioCode", "Scope": "machine" },
-        { "PackageIdentifier": "Google.Chrome", "Scope": "machine" },
-        { "PackageIdentifier": "Microsoft.PowerShell", "Scope": "machine" },
-        { "PackageIdentifier": "GitHub.cli", "Scope": "machine" },
-        { "PackageIdentifier": "ScooterSoftware.BeyondCompare.5", "Scope": "machine" }
+        { "PackageIdentifier": "Google.Chrome", "Scope": "machine" }
       ]
     }
   ]

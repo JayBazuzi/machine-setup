@@ -11,13 +11,13 @@ Start-Transcript -Path $logFile | Out-Null
 try {
     Write-Output "User setup started. Log: $logFile"
 
-    # Pick up PATH changes from the installs setup.ps1 just made.
-    $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
-
     Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
 
     winget import --import-file (Join-Path $PSScriptRoot 'user-packages.json') --no-upgrade --accept-package-agreements --accept-source-agreements
     if ($LASTEXITCODE -ne 0) { Write-Warning "winget import of per-user packages failed (exit code $LASTEXITCODE)" }
+
+    # Pick up PATH changes from the installs above.
+    $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 
     # Git identity, unless it is already set
     foreach ($key in 'user.name', 'user.email') {

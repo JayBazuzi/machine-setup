@@ -9,6 +9,11 @@
         "Type": "Microsoft.PreIndexed.Package"
       },
       "Packages": [
+        { "PackageIdentifier": "Git.Git", "Scope": "user" },
+        { "PackageIdentifier": "Microsoft.VisualStudioCode", "Scope": "user" },
+        { "PackageIdentifier": "Microsoft.PowerShell" },
+        { "PackageIdentifier": "GitHub.cli", "Scope": "user" },
+        { "PackageIdentifier": "ScooterSoftware.BeyondCompare.5", "Scope": "user" },
         { "PackageIdentifier": "GitHub.GitHubDesktop", "Scope": "user" }
       ]
     }
