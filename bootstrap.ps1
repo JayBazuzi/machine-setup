@@ -29,9 +29,4 @@ $shell = (Get-Process -Id $PID).Path
 $process = Start-Process -FilePath $shell -Verb RunAs -Wait -PassThru -ArgumentList @(
     '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$setup`"")
 
-if ($process.ExitCode -eq 0) {
-    Write-Output 'Setup finished.'
-}
-else {
-    Write-Warning "Setup failed (exit code $($process.ExitCode)). Logs: $(Join-Path $env:ProgramData 'machine-setup\logs')"
-}
+Write-Output "Setup exit code: $($process.ExitCode). Logs: $(Join-Path $env:ProgramData 'machine-setup\logs')"
