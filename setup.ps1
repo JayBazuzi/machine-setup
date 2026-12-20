@@ -29,6 +29,7 @@ Write-Output "Architecture: $env:PROCESSOR_ARCHITECTURE"
 if (-not (Test-WinGetWorks)) {
     Write-Output 'WinGet is missing or not working. Install or repair App Installer from the Microsoft Store, then run this again.'
     Stop-Transcript | Out-Null
+    Read-Host 'Press Enter to close this window'
     exit 1
 }
 
@@ -56,6 +57,7 @@ Write-Output "Installed: $($installed -join ', ')"
 Write-Output "Already present: $($skipped -join ', ')"
 Write-Output "Failed: $($failed -join ', ')"
 Stop-Transcript | Out-Null
+Read-Host 'Press Enter to close this window'
 
 if ($failed.Count -gt 0) { exit 1 }
 exit 0
