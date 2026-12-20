@@ -1,8 +1,5 @@
 # One-line entry point. In any PowerShell prompt on a fresh Windows machine, run:
-#   irm https://raw.githubusercontent.com/JayBazuzi/machine-setup/HEAD/bootstrap.ps1 | iex
-#
-# Does three things only: allows scripts for this process and forces TLS 1.2,
-# downloads the repo at HEAD, then runs setup.ps1 elevated.
+#   Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/JayBazuzi/machine-setup/HEAD/bootstrap.ps1 | Invoke-Expression
 
 $ErrorActionPreference = 'Stop'
 
