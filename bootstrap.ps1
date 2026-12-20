@@ -24,11 +24,6 @@ Invoke-WebRequest -UseBasicParsing -Uri $zipUri -OutFile $zip
 Expand-Archive -Path $zip -DestinationPath $work -Force
 $setup = Join-Path (Get-ChildItem -Path $work -Directory | Select-Object -First 1).FullName 'setup.ps1'
 
-if (-not (Test-Path $setup)) {
-    Write-Warning "setup.ps1 was not found in branch '$branch'. Nothing was installed."
-    return
-}
-
 Write-Output 'Starting setup in an elevated window. Approve the administrator prompt to continue.'
 $shell = (Get-Process -Id $PID).Path
 $process = Start-Process -FilePath $shell -Verb RunAs -Wait -PassThru -ArgumentList @(
