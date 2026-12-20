@@ -1,4 +1,5 @@
-# Machine setup. Run by bootstrap.ps1, elevated. Safe to run again: WinGet skips packages that are already installed.
+# Machine-wide setup. Run by bootstrap.ps1, elevated. Safe to run again: WinGet skips packages that are already installed.
+# Only what needs admin rights belongs here; per-user settings go in user-setup.ps1.
 
 $ErrorActionPreference = 'Stop'
 
@@ -18,6 +19,7 @@ try {
     else {
         winget import --import-file (Join-Path $PSScriptRoot 'packages.json') --no-upgrade --accept-package-agreements --accept-source-agreements
         $exitCode = $LASTEXITCODE
+        Set-Service -Name Audiosrv -StartupType Automatic
     }
 }
 finally {
