@@ -14,7 +14,8 @@
         { "PackageIdentifier": "Microsoft.PowerShell" },
         { "PackageIdentifier": "GitHub.cli", "Scope": "user" },
         { "PackageIdentifier": "ScooterSoftware.BeyondCompare.5", "Scope": "user" },
-        { "PackageIdentifier": "GitHub.GitHubDesktop", "Scope": "user" }
+        { "PackageIdentifier": "GitHub.GitHubDesktop", "Scope": "user" },
+        { "PackageIdentifier": "jdx.mise" }
       ]
     }
   ]
