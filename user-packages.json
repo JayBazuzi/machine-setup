@@ -14,7 +14,8 @@
         { "PackageIdentifier": "Microsoft.PowerShell" },
         { "PackageIdentifier": "GitHub.cli", "Scope": "user" },
         { "PackageIdentifier": "ScooterSoftware.BeyondCompare.5", "Scope": "user" },
-        { "PackageIdentifier": "GitHub.GitHubDesktop", "Scope": "user" }
+        { "PackageIdentifier": "GitHub.GitHubDesktop", "Scope": "user" },
+        { "PackageIdentifier": "Python.Python.3.15", "Scope": "user" }
       ]
     }
   ]
