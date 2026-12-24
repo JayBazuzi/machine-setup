@@ -5,17 +5,10 @@
 
 $ErrorActionPreference = 'Stop'
 
-# The branch whose files are downloaded. It must match the branch this script was fetched from.
-# Set $env:MACHINE_SETUP_BRANCH first to use another branch. Change the default to 'HEAD' when this branch is merged.
-$branch = if ($env:MACHINE_SETUP_BRANCH) { $env:MACHINE_SETUP_BRANCH } else { 'bootstrap-skeleton' }
-
 $work = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP "machine-setup-$([guid]::NewGuid())")).FullName
 
 $zip = Join-Path $work 'repo.zip'
-$zipPath = if ($branch -eq 'HEAD') { 'HEAD' } else { "refs/heads/$branch" }
-$zipUri = "https://github.com/JayBazuzi/machine-setup/archive/$zipPath.zip"
-Write-Output "Downloading $zipUri"
-Invoke-WebRequest -UseBasicParsing -Uri $zipUri -OutFile $zip
+Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/JayBazuzi/machine-setup/archive/HEAD.zip' -OutFile $zip
 Expand-Archive -Path $zip -DestinationPath $work -Force
 $setup = Join-Path (Get-ChildItem -Path $work -Directory | Select-Object -First 1).FullName 'setup.ps1'
 
