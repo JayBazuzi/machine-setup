@@ -7,8 +7,16 @@ $ErrorActionPreference = 'Stop'
 
 $work = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP "machine-setup-$([guid]::NewGuid())")).FullName
 
+# The branch whose files are downloaded: the default branch, unless $env:MACHINE_SETUP_BRANCH names another.
+# To test a branch, fetch this script from that branch too:
+#   $env:MACHINE_SETUP_BRANCH = 'my-branch'
+#   Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/JayBazuzi/machine-setup/refs/heads/my-branch/bootstrap.ps1 | Invoke-Expression
+$zipPath = if ($env:MACHINE_SETUP_BRANCH) { "refs/heads/$env:MACHINE_SETUP_BRANCH" } else { 'HEAD' }
+$zipUri = "https://github.com/JayBazuzi/machine-setup/archive/$zipPath.zip"
+
 $zip = Join-Path $work 'repo.zip'
-Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/JayBazuzi/machine-setup/archive/HEAD.zip' -OutFile $zip
+Write-Output "Downloading $zipUri"
+Invoke-WebRequest -UseBasicParsing -Uri $zipUri -OutFile $zip
 Expand-Archive -Path $zip -DestinationPath $work -Force
 $setup = Join-Path (Get-ChildItem -Path $work -Directory | Select-Object -First 1).FullName 'setup.ps1'
 
