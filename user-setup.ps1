@@ -80,14 +80,16 @@ if (-not (Get-Command code -ErrorAction SilentlyContinue)) {
     Write-Warning 'VS Code is not installed, so its extensions were not installed. Run this setup again once VS Code installs.'
 }
 else {
-    @(
+    # One call for all of them, so VS Code starts (and prints its startup warnings) only once.
+    $extensions = @(
         'wmaurer.change-case'
         'streetsidesoftware.code-spell-checker'
         'ryu1kn.partial-diff'
         'ms-vscode.powershell'
         'mohsen1.prettify-json'
         'vscode-icons-team.vscode-icons'
-    ) | ForEach-Object { code --install-extension $_ }
+    )
+    code ($extensions | ForEach-Object { '--install-extension'; $_ })
 }
 
 $vscodeSettings = Join-Path $env:APPDATA 'Code\User\settings.json'
