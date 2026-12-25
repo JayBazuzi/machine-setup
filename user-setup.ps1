@@ -48,9 +48,10 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
     Write-Warning 'Git is not installed, so your Git name and email were not set. Run this setup again once Git installs.'
 }
 else {
+    $examples = @{ 'user.name' = 'Ada Lovelace'; 'user.email' = 'ada@example.com' }
     foreach ($key in 'user.name', 'user.email') {
         if (-not (git config --global $key)) {
-            git config --global $key (Read-Host "Git $key")
+            git config --global $key (Read-Host "Git $key (for example, $($examples[$key]))")
         }
     }
 }
