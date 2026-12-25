@@ -85,6 +85,18 @@ if (-not (Select-String -Path $profilePath -SimpleMatch 'Import-Module posh-git'
     Add-Content -Path $profilePath -Value 'Import-Module posh-git'
 }
 
+# mise, activated from your profile. This must come after posh-git, because mise wraps the prompt that posh-git defines.
+# Get-Command: your profile can be shared with a machine that doesn't have mise.
+# MISE_PWSH_CHPWD_WARNING: otherwise Windows PowerShell 5.1 prints a warning at every startup.
+if (-not (Select-String -Path $profilePath -SimpleMatch 'mise activate pwsh' -Quiet)) {
+    Add-Content -Path $profilePath -Value @(
+        'if (Get-Command mise -ErrorAction SilentlyContinue) {'
+        '    $env:MISE_PWSH_CHPWD_WARNING = 0'
+        '    (& mise activate pwsh) | Out-String | Invoke-Expression'
+        '}'
+    )
+}
+
 # Delete annoying Windows notification sounds
 Remove-Item -Path HKCU:\AppEvents\Schemes -Recurse -ErrorAction SilentlyContinue
 

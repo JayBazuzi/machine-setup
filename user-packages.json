@@ -18,6 +18,7 @@
         { "PackageIdentifier": "GitHub.GitHubDesktop", "Scope": "user" },
         { "PackageIdentifier": "Python.Python.3.15", "Scope": "user" },
         { "PackageIdentifier": "astral-sh.uv" },
+        { "PackageIdentifier": "jdx.mise" },
         { "PackageIdentifier": "jqlang.jq" }
       ]
     }
