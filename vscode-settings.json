@@ -1,0 +1,20 @@
+{
+    "diffEditor.ignoreTrimWhitespace": true,
+    "diffEditor.renderSideBySide": false,
+
+    "editor.minimap.enabled": true,
+    "editor.renderControlCharacters": true,
+    "editor.renderWhitespace": "all",
+    "editor.bracketPairColorization.enabled": true,
+
+    "git.autofetch": true,
+    "git.autofetchPeriod": 1,
+    "git.enableSmartCommit": true,
+    "git.fetchOnPull": true,
+
+    "workbench.iconTheme": "vscode-icons",
+    "workbench.startupEditor": "newUntitledFile",
+
+    "files.autoSaveDelay": 100,
+    "files.autoSave": "afterDelay"
+}
