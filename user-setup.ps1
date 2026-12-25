@@ -52,15 +52,10 @@ if ($LASTEXITCODE -ne 0) { Write-Warning "winget import of per-user packages fai
 $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 
 # Git identity, unless it is already set
-if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-    Write-Warning 'Git is not installed, so your Git name and email were not set. Run this setup again once Git installs.'
-}
-else {
-    $examples = @{ 'user.name' = 'Ada Lovelace'; 'user.email' = 'ada@example.com' }
-    foreach ($key in 'user.name', 'user.email') {
-        if (-not (git config --global $key)) {
-            git config --global $key (Read-Host "Git $key (for example, $($examples[$key]))")
-        }
+$examples = @{ 'user.name' = 'Ada Lovelace'; 'user.email' = 'ada@example.com' }
+foreach ($key in 'user.name', 'user.email') {
+    if (-not (git config --global $key)) {
+        git config --global $key (Read-Host "Git $key (for example, $($examples[$key]))")
     }
 }
 
@@ -84,21 +79,16 @@ Set-ItemProperty -Path $explorerAdvanced -Name ShowSecondsInSystemClock -Value 1
 Set-ItemProperty -Path $explorerAdvanced -Name LaunchTo -Value 1
 
 # VS Code extensions and settings. Existing settings are left alone.
-if (-not (Get-Command code -ErrorAction SilentlyContinue)) {
-    Write-Warning 'VS Code is not installed, so its extensions were not installed. Run this setup again once VS Code installs.'
-}
-else {
-    # One call for all of them, so VS Code starts (and prints its startup warnings) only once.
-    $extensions = @(
-        'wmaurer.change-case'
-        'streetsidesoftware.code-spell-checker'
-        'ryu1kn.partial-diff'
-        'ms-vscode.powershell'
-        'mohsen1.prettify-json'
-        'vscode-icons-team.vscode-icons'
-    )
-    code ($extensions | ForEach-Object { '--install-extension'; $_ })
-}
+# One call for all of them, so VS Code starts (and prints its startup warnings) only once.
+$extensions = @(
+    'wmaurer.change-case'
+    'streetsidesoftware.code-spell-checker'
+    'ryu1kn.partial-diff'
+    'ms-vscode.powershell'
+    'mohsen1.prettify-json'
+    'vscode-icons-team.vscode-icons'
+)
+code ($extensions | ForEach-Object { '--install-extension'; $_ })
 
 $vscodeSettings = Join-Path $env:APPDATA 'Code\User\settings.json'
 if (Test-Path $vscodeSettings) {
@@ -115,6 +105,16 @@ else {
 if (-not (Test-Path (Join-Path $env:USERPROFILE '.local\bin\claude.exe'))) {
     & (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -Command 'Invoke-RestMethod https://claude.ai/install.ps1 | Invoke-Expression'
     if ($LASTEXITCODE -ne 0) { Write-Warning "Claude Code install failed (exit code $LASTEXITCODE)" }
+}
+
+# Claude Code settings. Existing settings are left alone.
+$claudeSettings = Join-Path $env:USERPROFILE '.claude\settings.json'
+if (Test-Path $claudeSettings) {
+    Write-Output "Keeping existing Claude Code settings: $claudeSettings"
+}
+else {
+    New-Item -ItemType Directory -Path (Split-Path $claudeSettings) -Force | Out-Null
+    Copy-Item -Path (Join-Path $PSScriptRoot 'claude-settings.json') -Destination $claudeSettings
 }
 
 # MobTime is not in WinGet: install the latest release's MSI, unless it is already installed.
