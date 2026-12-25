@@ -119,7 +119,8 @@ $present = $entries | Where-Object {
     [Environment]::ExpandEnvironmentVariables($_).TrimEnd('\') -eq $claudeBin
 }
 if (-not $present) {
-    $environmentKey.SetValue('Path', (($entries + $claudeBin) -join ';'), [Microsoft.Win32.RegistryValueKind]::ExpandString)
+    # Written as %USERPROFILE%\.local\bin, so the entry still works if the profile folder moves or is renamed.
+    $environmentKey.SetValue('Path', (($entries + '%USERPROFILE%\.local\bin') -join ';'), [Microsoft.Win32.RegistryValueKind]::ExpandString)
     $env:Path += ";$claudeBin"
     # Tell Explorer the environment changed, so terminals opened from now on see the new PATH.
     Add-Type -Namespace MachineSetup -Name NativeMethods -MemberDefinition @'
