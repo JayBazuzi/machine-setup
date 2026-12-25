@@ -128,4 +128,15 @@ if (-not (Test-Path (Join-Path $env:LOCALAPPDATA 'MobTime\MobTime.exe'))) {
     Invoke-WebRequest -UseBasicParsing -Uri $msiUrl -OutFile $msi
     Start-Process -FilePath msiexec -Wait -ArgumentList '/i', "`"$msi`"", '/qr'
 }
+# Claude in Chrome. Chrome installs it from the Web Store the next time it starts, then asks you to enable it.
+$chromeExtension = 'HKCU:\Software\Google\Chrome\Extensions\fcoeoabgfenejglbffodgkkbkcdhcgfn'
+New-Item -Path $chromeExtension -Force | Out-Null
+Set-ItemProperty -Path $chromeExtension -Name update_url -Value 'https://clients2.google.com/service/update2/crx'
+
+# Open the apps that need a sign-in or first-run setup, found by their Start menu names.
+$apps = 'Google Chrome', 'Claude', 'GitHub Desktop', 'Visual Studio Code', 'Beyond Compare 5'
+Get-StartApps | Where-Object Name -In $apps | ForEach-Object { Start-Process "shell:AppsFolder\$($_.AppID)" }
+# Claude Code and GitHub CLI sign in from a terminal: open each in its own Windows Terminal tab.
+Start-Process wt -ArgumentList 'new-tab claude ; new-tab gh auth login --git-protocol https --hostname github.com --web --clipboard'
+
 Stop-Transcript | Out-Null
