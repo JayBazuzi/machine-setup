@@ -20,6 +20,14 @@ $policyKey = 'HKCU:\Software\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShel
 if (-not (Test-Path $policyKey)) { New-Item -Path $policyKey -Force | Out-Null }
 Set-ItemProperty -Path $policyKey -Name ExecutionPolicy -Value RemoteSigned
 
+# The Claude Code installer (later in this script) doesn't add its folder to PATH, so add it here, on the first run
+# only. Doing it before the WinGet installs means their PATH refresh below picks it up for this script too.
+if (-not (Test-Path "$env:USERPROFILE\.local\bin\claude.exe")) {
+    $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
+    $oldPath = $key.GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+    $key.SetValue('Path', "$oldPath;%USERPROFILE%\.local\bin", 'ExpandString')
+}
+
 # On a machine where you are always elevated (UAC off, or the built-in Administrator account), this script runs as
 # admin too. WinGet refuses some per-user installs from an admin window, so there everything installs machine-wide.
 $packages = Join-Path $PSScriptRoot 'user-packages.json'
@@ -108,32 +116,6 @@ if (-not (Test-Path (Join-Path $env:USERPROFILE '.local\bin\claude.exe'))) {
     & (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -Command 'Invoke-RestMethod https://claude.ai/install.ps1 | Invoke-Expression'
     if ($LASTEXITCODE -ne 0) { Write-Warning "Claude Code install failed (exit code $LASTEXITCODE)" }
 }
-
-# The Claude Code installer doesn't always put its folder on PATH, so add it to your user PATH if it's missing.
-# The registry is used directly so entries such as %USERPROFILE%\... stay unexpanded.
-$claudeBin = Join-Path $env:USERPROFILE '.local\bin'
-$environmentKey = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
-$userPath = $environmentKey.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
-$entries = @($userPath -split ';' | Where-Object { $_ })
-$present = $entries | Where-Object {
-    [Environment]::ExpandEnvironmentVariables($_).TrimEnd('\') -eq $claudeBin
-}
-if (-not $present) {
-    # Written as %USERPROFILE%\.local\bin, so the entry still works if the profile folder moves or is renamed.
-    $environmentKey.SetValue('Path', (($entries + '%USERPROFILE%\.local\bin') -join ';'), [Microsoft.Win32.RegistryValueKind]::ExpandString)
-    $env:Path += ";$claudeBin"
-    # Tell Explorer the environment changed, so terminals opened from now on see the new PATH.
-    Add-Type -Namespace MachineSetup -Name NativeMethods -MemberDefinition @'
-[DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Auto)]
-public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint Msg, UIntPtr wParam, string lParam,
-    uint fuFlags, uint uTimeout, out UIntPtr lpdwResult);
-'@
-    $result = [UIntPtr]::Zero
-    [MachineSetup.NativeMethods]::SendMessageTimeout([IntPtr]0xffff, 0x1A, [UIntPtr]::Zero, 'Environment', 2, 5000,
-        [ref]$result) | Out-Null
-    Write-Output "Added $claudeBin to your user PATH"
-}
-$environmentKey.Close()
 
 # MobTime is not in WinGet: install the latest release's MSI, unless it is already installed.
 if (-not (Test-Path (Join-Path $env:LOCALAPPDATA 'MobTime\MobTime.exe'))) {

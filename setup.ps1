@@ -19,21 +19,14 @@ else {
     winget import --import-file (Join-Path $PSScriptRoot 'packages.json') --no-upgrade --accept-package-agreements --accept-source-agreements
     $exitCode = $LASTEXITCODE
 
-    # Node.js brings its own npm; update that npm in place to the latest release. Without --prefix, npm on
-    # Windows would install the new npm under %APPDATA%\npm, which comes after the Node folder on PATH, so the
-    # old npm would keep running. The Node folder is under Program Files, so this needs elevation.
-    $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
-    $node = Get-Command node -ErrorAction SilentlyContinue
-    if (-not $node) {
-        Write-Warning 'Node.js is not on PATH, so npm was not updated'
-        $exitCode = 1
-    }
-    else {
-        npm install --global --prefix (Split-Path $node.Source) npm@latest
-        if ($LASTEXITCODE -ne 0) {
-            Write-Warning "npm update failed (exit code $LASTEXITCODE)"
-            $exitCode = $LASTEXITCODE
-        }
+    # Update Node's own npm in place to the latest release. Without --prefix, npm on Windows would put the new npm
+    # under %APPDATA%\npm, behind the Node folder on PATH, so the old one would keep running. npm.cmd finds the
+    # node.exe next to it, so this needs no PATH refresh.
+    $nodeDir = "$env:ProgramFiles\nodejs"
+    & "$nodeDir\npm.cmd" install --global --prefix $nodeDir npm@latest
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "npm update failed (exit code $LASTEXITCODE)"
+        $exitCode = $LASTEXITCODE
     }
 
     Set-Service -Name Audiosrv -StartupType Automatic
