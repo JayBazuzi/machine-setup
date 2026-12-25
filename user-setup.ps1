@@ -5,12 +5,9 @@ $ErrorActionPreference = 'Stop'
 # Windows PowerShell's progress bar makes Invoke-WebRequest downloads much slower.
 $ProgressPreference = 'SilentlyContinue'
 
-$logDir = Join-Path $env:LOCALAPPDATA 'machine-setup\logs'
-New-Item -ItemType Directory -Path $logDir -Force | Out-Null
-$logFile = Join-Path $logDir ("user-setup-{0:yyyyMMdd-HHmmss}.log" -f (Get-Date))
-Start-Transcript -Path $logFile | Out-Null
+Start-Transcript
 
-Write-Output "User setup started. Log: $logFile"
+Write-Output "User setup started."
 
 # Let your own scripts run in Windows PowerShell from now on (CurrentUser scope, RemoteSigned).
 # This writes the registry value that Set-ExecutionPolicy -Scope CurrentUser writes. Set-ExecutionPolicy itself

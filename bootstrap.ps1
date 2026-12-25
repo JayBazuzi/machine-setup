@@ -25,8 +25,8 @@ $shell = (Get-Process -Id $PID).Path
 $process = Start-Process -FilePath $shell -Verb RunAs -Wait -PassThru -ArgumentList @(
     '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$setup`"")
 
-Write-Output "Setup exit code: $($process.ExitCode). Logs: $(Join-Path $env:ProgramData 'machine-setup\logs')"
+Write-Output "Setup exit code: $($process.ExitCode)"
 
 # Per-user settings run here, not elevated, so they stay yours to change later without admin rights.
 & $shell -NoProfile -ExecutionPolicy Bypass -File (Join-Path (Split-Path $setup) 'user-setup.ps1')
-Write-Output "User setup exit code: $LASTEXITCODE. Logs: $(Join-Path $env:LOCALAPPDATA 'machine-setup\logs')"
+Write-Output "User setup exit code: $LASTEXITCODE"

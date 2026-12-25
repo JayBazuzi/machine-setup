@@ -3,12 +3,9 @@
 
 $ErrorActionPreference = 'Stop'
 
-$logDir = Join-Path $env:ProgramData 'machine-setup\logs'
-New-Item -ItemType Directory -Path $logDir -Force | Out-Null
-$logFile = Join-Path $logDir ("setup-{0:yyyyMMdd-HHmmss}.log" -f (Get-Date))
-Start-Transcript -Path $logFile | Out-Null
+Start-Transcript
 
-Write-Output "Machine setup started. Log: $logFile"
+Write-Output "Machine setup started."
 Write-Output "Architecture: $env:PROCESSOR_ARCHITECTURE"
 
 winget import --import-file (Join-Path $PSScriptRoot 'packages.json') --no-upgrade --accept-package-agreements --accept-source-agreements
