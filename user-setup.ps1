@@ -2,6 +2,8 @@
 # so you can change it later without admin rights. Safe to run again.
 
 $ErrorActionPreference = 'Stop'
+# Windows PowerShell's progress bar makes Invoke-WebRequest downloads much slower.
+$ProgressPreference = 'SilentlyContinue'
 
 $logDir = Join-Path $env:LOCALAPPDATA 'machine-setup\logs'
 New-Item -ItemType Directory -Path $logDir -Force | Out-Null
