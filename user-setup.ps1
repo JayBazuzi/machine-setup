@@ -10,7 +10,13 @@ Start-Transcript -Path $logFile | Out-Null
 
 Write-Output "User setup started. Log: $logFile"
 
-Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
+# Let your own scripts run in Windows PowerShell from now on (CurrentUser scope, RemoteSigned).
+# This writes the registry value that Set-ExecutionPolicy -Scope CurrentUser writes. Set-ExecutionPolicy itself
+# can't be used here: this script runs with -ExecutionPolicy Bypass, so it saves the setting and then raises a
+# terminating error that -ErrorAction does not suppress (https://github.com/PowerShell/PowerShell/issues/12032).
+$policyKey = 'HKCU:\Software\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShell'
+if (-not (Test-Path $policyKey)) { New-Item -Path $policyKey -Force | Out-Null }
+Set-ItemProperty -Path $policyKey -Name ExecutionPolicy -Value RemoteSigned
 
 winget import --import-file (Join-Path $PSScriptRoot 'user-packages.json') --no-upgrade --accept-package-agreements --accept-source-agreements
 if ($LASTEXITCODE -ne 0) { Write-Warning "winget import of per-user packages failed (exit code $LASTEXITCODE)" }
