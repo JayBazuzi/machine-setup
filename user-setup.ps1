@@ -27,7 +27,9 @@ $identity = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
 if ($identity.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Warning 'This window has administrator rights, so per-user packages are installed machine-wide instead.'
     $list = Get-Content -Path $packages -Raw | ConvertFrom-Json
-    foreach ($package in $list.Sources.Packages) {
+    # PowerShell 7 is left as it is: it ships only as an MSIX package now, which installs per user without
+    # elevation and has no machine-scope installer for WinGet to pick.
+    foreach ($package in $list.Sources.Packages | Where-Object PackageIdentifier -ne 'Microsoft.PowerShell') {
         $package | Add-Member -NotePropertyName Scope -NotePropertyValue machine -Force
     }
     $packages = Join-Path $PSScriptRoot 'user-packages.machine.json'
