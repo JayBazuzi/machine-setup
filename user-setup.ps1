@@ -51,6 +51,12 @@ if ($LASTEXITCODE -ne 0) { Write-Warning "winget import of per-user packages fai
 # Pick up PATH changes from the installs above.
 $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 
+# Update Node's own npm in place to the latest release. Without --prefix, npm would put the new npm in another
+# folder that isn't on PATH, and the old one would keep running.
+$nodeDir = Split-Path (Get-Command node).Source
+npm install --global --prefix $nodeDir npm@latest
+if ($LASTEXITCODE -ne 0) { Write-Warning "npm update failed (exit code $LASTEXITCODE)" }
+
 # Git identity, unless it is already set
 $examples = @{ 'user.name' = 'Ada Lovelace'; 'user.email' = 'ada@example.com' }
 foreach ($key in 'user.name', 'user.email') {

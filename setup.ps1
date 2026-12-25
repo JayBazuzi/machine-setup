@@ -14,16 +14,6 @@ Write-Output "Architecture: $env:PROCESSOR_ARCHITECTURE"
 winget import --import-file (Join-Path $PSScriptRoot 'packages.json') --no-upgrade --accept-package-agreements --accept-source-agreements
 $exitCode = $LASTEXITCODE
 
-# Update Node's own npm in place to the latest release. Without --prefix, npm on Windows would put the new npm
-# under %APPDATA%\npm, behind the Node folder on PATH, so the old one would keep running. npm.cmd finds the
-# node.exe next to it, so this needs no PATH refresh.
-$nodeDir = "$env:ProgramFiles\nodejs"
-& "$nodeDir\npm.cmd" install --global --prefix $nodeDir npm@latest
-if ($LASTEXITCODE -ne 0) {
-    Write-Warning "npm update failed (exit code $LASTEXITCODE)"
-    $exitCode = $LASTEXITCODE
-}
-
 Set-Service -Name Audiosrv -StartupType Automatic
 Stop-Transcript | Out-Null
 Read-Host 'Press Enter to close this window'

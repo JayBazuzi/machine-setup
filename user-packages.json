@@ -10,6 +10,8 @@
       },
       "Packages": [
         { "PackageIdentifier": "Microsoft.VisualStudioCode", "Scope": "user" },
+        { "PackageIdentifier": "Google.Chrome.EXE", "Scope": "user" },
+        { "PackageIdentifier": "OpenJS.NodeJS", "Scope": "user" },
         { "PackageIdentifier": "Microsoft.PowerShell" },
         { "PackageIdentifier": "GitHub.cli", "Scope": "user" },
         { "PackageIdentifier": "ScooterSoftware.BeyondCompare.5", "Scope": "user" },
