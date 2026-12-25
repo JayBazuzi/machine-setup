@@ -9,6 +9,7 @@
         "Type": "Microsoft.PreIndexed.Package"
       },
       "Packages": [
+        { "PackageIdentifier": "Git.Git", "Scope": "machine" },
         { "PackageIdentifier": "Google.Chrome", "Scope": "machine" },
         { "PackageIdentifier": "OpenJS.NodeJS", "Scope": "machine" },
         { "PackageIdentifier": "Microsoft.DotNet.SDK.11", "Scope": "machine" }

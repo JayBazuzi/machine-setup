@@ -9,7 +9,6 @@
         "Type": "Microsoft.PreIndexed.Package"
       },
       "Packages": [
-        { "PackageIdentifier": "Git.Git", "Scope": "user" },
         { "PackageIdentifier": "Microsoft.VisualStudioCode", "Scope": "user" },
         { "PackageIdentifier": "Microsoft.PowerShell" },
         { "PackageIdentifier": "GitHub.cli", "Scope": "user" },
