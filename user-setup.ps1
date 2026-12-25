@@ -109,6 +109,31 @@ if (-not (Test-Path (Join-Path $env:USERPROFILE '.local\bin\claude.exe'))) {
     if ($LASTEXITCODE -ne 0) { Write-Warning "Claude Code install failed (exit code $LASTEXITCODE)" }
 }
 
+# The Claude Code installer doesn't always put its folder on PATH, so add it to your user PATH if it's missing.
+# The registry is used directly so entries such as %USERPROFILE%\... stay unexpanded.
+$claudeBin = Join-Path $env:USERPROFILE '.local\bin'
+$environmentKey = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
+$userPath = $environmentKey.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+$entries = @($userPath -split ';' | Where-Object { $_ })
+$present = $entries | Where-Object {
+    [Environment]::ExpandEnvironmentVariables($_).TrimEnd('\') -eq $claudeBin
+}
+if (-not $present) {
+    $environmentKey.SetValue('Path', (($entries + $claudeBin) -join ';'), [Microsoft.Win32.RegistryValueKind]::ExpandString)
+    $env:Path += ";$claudeBin"
+    # Tell Explorer the environment changed, so terminals opened from now on see the new PATH.
+    Add-Type -Namespace MachineSetup -Name NativeMethods -MemberDefinition @'
+[DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Auto)]
+public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint Msg, UIntPtr wParam, string lParam,
+    uint fuFlags, uint uTimeout, out UIntPtr lpdwResult);
+'@
+    $result = [UIntPtr]::Zero
+    [MachineSetup.NativeMethods]::SendMessageTimeout([IntPtr]0xffff, 0x1A, [UIntPtr]::Zero, 'Environment', 2, 5000,
+        [ref]$result) | Out-Null
+    Write-Output "Added $claudeBin to your user PATH"
+}
+$environmentKey.Close()
+
 # MobTime is not in WinGet: install the latest release's MSI, unless it is already installed.
 if (-not (Test-Path (Join-Path $env:LOCALAPPDATA 'MobTime\MobTime.exe'))) {
     $msiUrl = (Invoke-RestMethod -Uri 'https://api.github.com/repos/GreatWebGuy/MobTime/releases/latest').assets |
