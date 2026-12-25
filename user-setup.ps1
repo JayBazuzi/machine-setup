@@ -101,6 +101,14 @@ else {
     Copy-Item -Path (Join-Path $PSScriptRoot 'vscode-settings.json') -Destination $vscodeSettings
 }
 
+# Claude Code, with Anthropic's native installer: it installs per user without admin rights, supports x64 and
+# ARM64, and keeps itself up to date (a WinGet install would not). Run in its own process so an `exit` in the
+# installer can't end this script.
+if (-not (Test-Path (Join-Path $env:USERPROFILE '.local\bin\claude.exe'))) {
+    & (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -Command 'Invoke-RestMethod https://claude.ai/install.ps1 | Invoke-Expression'
+    if ($LASTEXITCODE -ne 0) { Write-Warning "Claude Code install failed (exit code $LASTEXITCODE)" }
+}
+
 # MobTime is not in WinGet: install the latest release's MSI, unless it is already installed.
 if (-not (Test-Path (Join-Path $env:LOCALAPPDATA 'MobTime\MobTime.exe'))) {
     $msiUrl = (Invoke-RestMethod -Uri 'https://api.github.com/repos/GreatWebGuy/MobTime/releases/latest').assets |
