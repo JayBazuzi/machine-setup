@@ -25,24 +25,37 @@ if (-not (Test-Path "$env:USERPROFILE\.local\bin\claude.exe")) {
     $key.SetValue('Path', "$oldPath;%USERPROFILE%\.local\bin", 'ExpandString')
 }
 
+$packages = Join-Path $PSScriptRoot 'user-packages.json'
+$list = Get-Content -Path $packages -Raw | ConvertFrom-Json
+
+# Chrome's per-user installer refuses to run when Chrome is already installed for all users: it opens that Chrome and
+# reports a failure. So leave an all-users Chrome as it is.
+if (Test-Path "$env:ProgramFiles\Google\Chrome\Application\chrome.exe") {
+    Write-Output 'Chrome is already installed for all users, so it is skipped.'
+    foreach ($source in $list.Sources) {
+        $source.Packages = @($source.Packages | Where-Object PackageIdentifier -ne 'Google.Chrome.EXE')
+    }
+}
+
 # On a machine where you are always elevated (UAC off, or the built-in Administrator account), this script runs as
 # admin too. WinGet refuses some per-user installs from an admin window, so there everything installs machine-wide.
-$packages = Join-Path $PSScriptRoot 'user-packages.json'
 $identity = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if ($identity.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Warning 'This window has administrator rights, so per-user packages are installed machine-wide instead.'
-    $list = Get-Content -Path $packages -Raw | ConvertFrom-Json
     # PowerShell 7 is left as it is: it ships only as an MSIX package now, which installs per user without
     # elevation and has no machine-scope installer for WinGet to pick.
     foreach ($package in $list.Sources.Packages | Where-Object PackageIdentifier -ne 'Microsoft.PowerShell') {
         $package | Add-Member -NotePropertyName Scope -NotePropertyValue machine -Force
     }
-    $packages = Join-Path $PSScriptRoot 'user-packages.machine.json'
-    $list | ConvertTo-Json -Depth 10 | Set-Content -Path $packages
 }
+$packages = Join-Path $PSScriptRoot 'user-packages.filtered.json'
+$list | ConvertTo-Json -Depth 10 | Set-Content -Path $packages
 
 # --ignore-unavailable: without it, one package WinGet can't find stops the whole import before anything installs.
-winget import --import-file $packages --ignore-unavailable --no-upgrade --accept-package-agreements --accept-source-agreements
+# Out-Host: in Windows Terminal the transcript only gets the last screenful of what a program writes straight to the
+# window. Going through the pipeline puts all of it in the transcript. WinGet writes UTF-8.
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+winget import --import-file $packages --ignore-unavailable --no-upgrade --accept-package-agreements --accept-source-agreements | Out-Host
 if ($LASTEXITCODE -ne 0) { Write-Warning "winget import of per-user packages failed (exit code $LASTEXITCODE). See above for which." }
 
 # Pick up PATH changes from the installs above.
@@ -91,7 +104,7 @@ $extensions = @(
     'mohsen1.prettify-json'
     'vscode-icons-team.vscode-icons'
 )
-code ($extensions | ForEach-Object { '--install-extension'; $_ })
+code ($extensions | ForEach-Object { '--install-extension'; $_ }) | Out-Host
 
 $vscodeSettings = Join-Path $env:APPDATA 'Code\User\settings.json'
 if (Test-Path $vscodeSettings) {
@@ -110,15 +123,23 @@ if (-not (Test-Path (Join-Path $env:USERPROFILE '.local\bin\claude.exe'))) {
     if ($LASTEXITCODE -ne 0) { Write-Warning "Claude Code install failed (exit code $LASTEXITCODE)" }
 }
 
-# Claude Code settings. Existing settings are left alone.
+# Claude Code settings. The installer above creates settings.json itself, so add to that file instead of skipping it.
+# Settings that are already there are left alone.
 $claudeSettings = Join-Path $env:USERPROFILE '.claude\settings.json'
-if (Test-Path $claudeSettings) {
-    Write-Output "Keeping existing Claude Code settings: $claudeSettings"
+$settings = if (Test-Path $claudeSettings) { [IO.File]::ReadAllText($claudeSettings) | ConvertFrom-Json }
+if (-not $settings) { $settings = [pscustomobject]@{} }
+$wanted = Get-Content -Path (Join-Path $PSScriptRoot 'claude-settings.json') -Raw | ConvertFrom-Json
+foreach ($setting in $wanted.PSObject.Properties) {
+    if ($settings.PSObject.Properties.Name -contains $setting.Name) {
+        Write-Output "Keeping existing Claude Code setting: $($setting.Name)"
+    }
+    else {
+        $settings | Add-Member -NotePropertyName $setting.Name -NotePropertyValue $setting.Value
+    }
 }
-else {
-    New-Item -ItemType Directory -Path (Split-Path $claudeSettings) -Force | Out-Null
-    Copy-Item -Path (Join-Path $PSScriptRoot 'claude-settings.json') -Destination $claudeSettings
-}
+New-Item -ItemType Directory -Path (Split-Path $claudeSettings) -Force | Out-Null
+# .NET, not Get-Content and Set-Content: in Windows PowerShell those don't read or write plain UTF-8.
+[IO.File]::WriteAllText($claudeSettings, ($settings | ConvertTo-Json -Depth 10))
 
 # MobTime is not in WinGet: install the latest release's MSI, unless it is already installed.
 if (-not (Test-Path (Join-Path $env:LOCALAPPDATA 'MobTime\MobTime.exe'))) {
@@ -137,6 +158,9 @@ Set-ItemProperty -Path $chromeExtension -Name update_url -Value 'https://clients
 $apps = 'Google Chrome', 'Claude', 'GitHub Desktop', 'Visual Studio Code', 'Beyond Compare 5'
 Get-StartApps | Where-Object Name -In $apps | ForEach-Object { Start-Process "shell:AppsFolder\$($_.AppID)" }
 # Claude Code and GitHub CLI sign in from a terminal: open each in its own Windows Terminal tab.
-Start-Process wt -ArgumentList 'new-tab claude ; new-tab gh auth login --git-protocol https --hostname github.com --web --clipboard'
+# cmd /k: a Windows Terminal that is already open looks programs up with the PATH it started with, so it can't find
+# what was just installed. cmd gets this script's PATH, and keeps the tab open afterwards.
+# The workflow scope lets you push changes to GitHub Actions files.
+Start-Process wt -ArgumentList 'new-tab cmd /k claude ; new-tab cmd /k gh auth login --git-protocol https --hostname github.com --web --clipboard --scopes workflow'
 
 Stop-Transcript | Out-Null
