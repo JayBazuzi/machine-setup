@@ -169,6 +169,10 @@ Set-ItemProperty -Path $chromeExtension -Name update_url -Value 'https://clients
 # Open the apps that need a sign-in or first-run setup, found by their Start menu names.
 $apps = 'Google Chrome', 'Claude', 'GitHub Desktop', 'Visual Studio Code', 'Beyond Compare 5'
 Get-StartApps | Where-Object Name -In $apps | ForEach-Object { Start-Process "shell:AppsFolder\$($_.AppID)" }
+# Let GitHub CLI handle Git's GitHub credentials, so its login below doesn't stop to ask. --force: not signed in yet.
+gh auth setup-git --force --hostname github.com
+if ($LASTEXITCODE -ne 0) { Write-Warning "gh auth setup-git failed (exit code $LASTEXITCODE)" }
+
 # Claude Code and GitHub CLI sign in from a terminal: open each in its own Windows Terminal tab.
 # cmd /k: a Windows Terminal that is already open looks programs up with the PATH it started with, so it can't find
 # what was just installed. cmd gets this script's PATH, and keeps the tab open afterwards.
