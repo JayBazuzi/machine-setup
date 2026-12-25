@@ -20,16 +20,36 @@ $policyKey = 'HKCU:\Software\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShel
 if (-not (Test-Path $policyKey)) { New-Item -Path $policyKey -Force | Out-Null }
 Set-ItemProperty -Path $policyKey -Name ExecutionPolicy -Value RemoteSigned
 
-winget import --import-file (Join-Path $PSScriptRoot 'user-packages.json') --no-upgrade --accept-package-agreements --accept-source-agreements
-if ($LASTEXITCODE -ne 0) { Write-Warning "winget import of per-user packages failed (exit code $LASTEXITCODE)" }
+# On a machine where you are always elevated (UAC off, or the built-in Administrator account), this script runs as
+# admin too. WinGet refuses some per-user installs from an admin window, so there everything installs machine-wide.
+$packages = Join-Path $PSScriptRoot 'user-packages.json'
+$identity = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+if ($identity.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Write-Warning 'This window has administrator rights, so per-user packages are installed machine-wide instead.'
+    $list = Get-Content -Path $packages -Raw | ConvertFrom-Json
+    foreach ($package in $list.Sources.Packages) {
+        $package | Add-Member -NotePropertyName Scope -NotePropertyValue machine -Force
+    }
+    $packages = Join-Path $PSScriptRoot 'user-packages.machine.json'
+    $list | ConvertTo-Json -Depth 10 | Set-Content -Path $packages
+}
+
+# --ignore-unavailable: without it, one package WinGet can't find stops the whole import before anything installs.
+winget import --import-file $packages --ignore-unavailable --no-upgrade --accept-package-agreements --accept-source-agreements
+if ($LASTEXITCODE -ne 0) { Write-Warning "winget import of per-user packages failed (exit code $LASTEXITCODE). See above for which." }
 
 # Pick up PATH changes from the installs above.
 $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 
 # Git identity, unless it is already set
-foreach ($key in 'user.name', 'user.email') {
-    if (-not (git config --global $key)) {
-        git config --global $key (Read-Host "Git $key")
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    Write-Warning 'Git is not installed, so your Git name and email were not set. Run this setup again once Git installs.'
+}
+else {
+    foreach ($key in 'user.name', 'user.email') {
+        if (-not (git config --global $key)) {
+            git config --global $key (Read-Host "Git $key")
+        }
     }
 }
 
@@ -53,14 +73,19 @@ Set-ItemProperty -Path $explorerAdvanced -Name ShowSecondsInSystemClock -Value 1
 Set-ItemProperty -Path $explorerAdvanced -Name LaunchTo -Value 1
 
 # VS Code extensions and settings. Existing settings are left alone.
-@(
-    'wmaurer.change-case'
-    'streetsidesoftware.code-spell-checker'
-    'ryu1kn.partial-diff'
-    'ms-vscode.powershell'
-    'mohsen1.prettify-json'
-    'vscode-icons-team.vscode-icons'
-) | ForEach-Object { code --install-extension $_ }
+if (-not (Get-Command code -ErrorAction SilentlyContinue)) {
+    Write-Warning 'VS Code is not installed, so its extensions were not installed. Run this setup again once VS Code installs.'
+}
+else {
+    @(
+        'wmaurer.change-case'
+        'streetsidesoftware.code-spell-checker'
+        'ryu1kn.partial-diff'
+        'ms-vscode.powershell'
+        'mohsen1.prettify-json'
+        'vscode-icons-team.vscode-icons'
+    ) | ForEach-Object { code --install-extension $_ }
+}
 
 $vscodeSettings = Join-Path $env:APPDATA 'Code\User\settings.json'
 if (Test-Path $vscodeSettings) {
